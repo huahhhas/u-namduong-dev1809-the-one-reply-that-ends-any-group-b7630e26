@@ -1,29 +1,29 @@
 #!/usr/bin/env python3
-"""The One Reply That Ends Any Group-Chat Argument.
-
-Writes a single deadpan house rule to /output/entry.txt. The trick is
-mechanical, not rhetorical: the next person to type inherits two punishments
-nobody wants -- hosting the holidays and reading the whole fight aloud to
-Grandma -- so the thread stops itself. 19 words, well under the gate's
-280-character cap.
-"""
+"""One reply that ends any group-chat argument by raising the stakes."""
 
 import os
-import sys
+from pathlib import Path
 
-LINE = (
-    "House rule: next person to type hosts the holidays AND reads "
-    "this entire thread aloud to Grandma. Your move."
+REPLY = (
+    "New rule: whoever types next has to explain this whole thread "
+    "to my mother, out loud, with voices. Choose wisely."
 )
 
 
+def destination() -> Path:
+    chosen = os.environ.get("ENTRY_OUTPUT") or os.environ.get("OUTPUT_DIR")
+    if chosen:
+        candidate = Path(chosen)
+        return candidate if candidate.suffix else candidate / "entry.txt"
+    return Path("/output/entry.txt")
+
+
 def main() -> None:
-    out = sys.argv[1] if len(sys.argv) > 1 else "/output/entry.txt"
-    parent = os.path.dirname(out)
-    if parent:
-        os.makedirs(parent, exist_ok=True)
-    with open(out, "w", encoding="utf-8") as f:
-        f.write(LINE + "\n")
+    target = destination()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    assert len(REPLY) <= 280 and len(REPLY.split()) <= 25
+    target.write_text(REPLY + "\n", encoding="utf-8")
+    print(len(REPLY), "chars,", len(REPLY.split()), "words")
 
 
 if __name__ == "__main__":
